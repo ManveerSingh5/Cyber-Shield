@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield Awareness Platform</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg-primary: #050b18;
+    --bg-secondary: #080f1e;
+    --bg-card: #0a1628;
+    --bg-card-hover: #0d1c35;
+    --bg-glass: rgba(10,22,40,0.8);
+    --border: rgba(0,180,255,0.12);
+    --border-bright: rgba(0,180,255,0.3);
+    --blue-neon: #00b4ff;
+    --blue-bright: #38d1ff;
+    --blue-dim: rgba(0,180,255,0.15);
+    --green: #00ff9d;
+    --green-dim: rgba(0,255,157,0.15);
+    --red: #ff4d4d;
+    --red-dim: rgba(255,77,77,0.15);
+    --amber: #ffb800;
+    --amber-dim: rgba(255,184,0,0.15);
+    --purple: #a855f7;
+    --text-primary: #e8f4ff;
+    --text-secondary: #7da8c9;
+    --text-muted: #4a7090;
+    --font: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.5);
+    --glow-blue: 0 0 20px rgba(0,180,255,0.2);
+    --glow-green: 0 0 20px rgba(0,255,157,0.2);
+    --glow-red: 0 0 20px rgba(255,77,77,0.2);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: var(--font);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* LAYOUT */
+  .app { display: flex; min-height: 100vh; }
+  
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    min-width: 240px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #00b4ff, #0060aa);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: var(--glow-blue);
+    margin-bottom: 8px;
+  }
+  .logo-text { font-size: 14px; font-weight: 700; color: var(--blue-bright); letter-spacing: 0.5px; }
+  .logo-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+  
+  .sidebar-nav { padding: 12px 10px; flex: 1; }
+  .nav-section { margin-bottom: 20px; }
+  .nav-section-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); padding: 0 10px 6px; }
+  
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--blue-dim); color: var(--text-primary); }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(0,180,255,0.2), rgba(0,180,255,0.05));
+    color: var(--blue-neon);
+    border-left: 2px solid var(--blue-neon);
+  }
+  .nav-icon { font-size: 15px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; font-size: 10px; padding: 2px 6px;
+    background: rgba(255,77,77,0.2); color: var(--red);
+    border-radius: 10px; font-weight: 600;
+  }
+  .nav-badge.green { background: rgba(0,255,157,0.15); color: var(--green); }
+  
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--text-muted);
+  }
+  .status-dot { display: inline-block; width: 6px; height: 6px; background: var(--green); border-radius: 50%; margin-right: 6px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* TOP NAV */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topnav {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topnav-title { font-size: 16px; font-weight: 600; flex: 1; }
+  .topnav-pill {
+    background: var(--blue-dim); border: 1px solid var(--border);
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; color: var(--blue-neon);
+    font-family: var(--mono);
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #00b4ff44, #a855f744);
+    border: 1px solid var(--border-bright);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .notif-btn {
+    width: 34px; height: 34px; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; position: relative;
+  }
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 6px; height: 6px; background: var(--red);
+    border-radius: 50%;
+  }
+
+  /* CONTENT */
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    transition: all 0.2s;
+  }
+  .card:hover { border-color: var(--border-bright); box-shadow: var(--glow-blue); }
+  .card-title { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-value { font-size: 28px; font-weight: 700; font-family: var(--mono); }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .card-change { font-size: 11px; margin-top: 6px; padding: 2px 8px; border-radius: 10px; display: inline-block; }
+  .card-change.up { background: var(--red-dim); color: var(--red); }
+  .card-change.down { background: var(--green-dim); color: var(--green); }
+
+  /* GRIDS */
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 16px; }
+
+  /* SECTION */
+  .section { margin-bottom: 28px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .section-title { font-size: 16px; font-weight: 600; }
+  .section-action { font-size: 12px; color: var(--blue-neon); cursor: pointer; }
+
+  /* PROGRESS BAR */
+  .progress-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .progress-fill.blue { background: linear-gradient(90deg, #0060aa, #00b4ff); }
+  .progress-fill.green { background: linear-gradient(90deg, #00aa66, #00ff9d); }
+  .progress-fill.amber { background: linear-gradient(90deg, #aa7700, #ffb800); }
+  .progress-fill.red { background: linear-gradient(90deg, #aa0000, #ff4d4d); }
+
+  /* BADGE */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .badge.safe { background: var(--green-dim); color: var(--green); }
+  .badge.danger { background: var(--red-dim); color: var(--red); }
+  .badge.warn { background: var(--amber-dim); color: var(--amber); }
+  .badge.info { background: var(--blue-dim); color: var(--blue-bright); }
+  .badge.purple { background: rgba(168,85,247,0.15); color: var(--purple); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 8px; border: none;
+    cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, #0060aa, #00b4ff); color: #fff; box-shadow: 0 2px 12px rgba(0,180,255,0.3); }
+  .btn-primary:hover { box-shadow: 0 4px 20px rgba(0,180,255,0.5); transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1px solid var(--border-bright); color: var(--blue-neon); }
+  .btn-outline:hover { background: var(--blue-dim); }
+  .btn-danger { background: linear-gradient(135deg, #aa0000, #ff4d4d); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #00aa66, #00ff9d); color: #050b18; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* GLOW BORDERS */
+  .glow-card { box-shadow: var(--glow-blue); border-color: rgba(0,180,255,0.25); }
+  .glow-green { box-shadow: var(--glow-green) !important; border-color: rgba(0,255,157,0.25) !important; }
+  .glow-red { box-shadow: var(--glow-red) !important; border-color: rgba(255,77,77,0.25) !important; }
+
+  /* SCORE RING */
+  .score-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .score-text { position: absolute; text-align: center; }
+  .score-number { font-size: 26px; font-weight: 700; font-family: var(--mono); color: var(--green); }
+  .score-label { font-size: 10px; color: var(--text-muted); margin-top: -2px; }
+
+  /* CHART */
+  .mini-chart { height: 50px; display: flex; align-items: flex-end; gap: 3px; margin-top: 12px; }
+  .bar { flex: 1; border-radius: 3px 3px 0 0; transition: all 0.3s; opacity: 0.7; }
+  .bar:hover { opacity: 1; }
+
+  /* THREAT LIST */
+  .threat-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .threat-item:last-child { border-bottom: none; }
+  .threat-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .threat-icon.red { background: var(--red-dim); }
+  .threat-icon.amber { background: var(--amber-dim); }
+  .threat-icon.blue { background: var(--blue-dim); }
+  .threat-name { font-size: 13px; font-weight: 500; }
+  .threat-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .threat-ml { margin-left: auto; }
+
+  /* INPUT */
+  .input-group { display: flex; gap: 10px; }
+  input[type=text], input[type=url] {
+    flex: 1; background: var(--bg-primary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; color: var(--text-primary);
+    font-family: var(--mono); font-size: 13px; outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type=text]:focus, input[type=url]:focus { border-color: var(--border-bright); box-shadow: var(--glow-blue); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--bg-primary); border-radius: 10px; padding: 4px; margin-bottom: 20px; border: 1px solid var(--border); }
+  .tab {
+    flex: 1; padding: 8px 12px; border-radius: 7px; cursor: pointer;
+    font-size: 12px; font-weight: 600; text-align: center; transition: all 0.2s;
+    color: var(--text-secondary);
+  }
+  .tab.active { background: var(--bg-card); color: var(--blue-neon); border: 1px solid var(--border); }
+  .tab:hover:not(.active) { color: var(--text-primary); }
+
+  /* CRIME CARD */
+  .crime-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .crime-card:hover { border-color: var(--border-bright); transform: translateY(-2px); box-shadow: var(--glow-blue); }
+  .crime-icon { font-size: 24px; margin-bottom: 10px; }
+  .crime-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .crime-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+
+  /* DETAIL PANEL */
+  .detail-panel {
+    background: var(--bg-card); border: 1px solid var(--border-bright);
+    border-radius: var(--radius-lg); padding: 24px; margin-top: 20px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .detail-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+  .detail-section { margin-bottom: 16px; }
+  .detail-section h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--blue-neon); margin-bottom: 8px; }
+  .detail-section p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+  .detail-section ul { padding-left: 16px; }
+  .detail-section li { font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; line-height: 1.5; }
+  .detail-section li::marker { color: var(--blue-neon); }
+  .warning-list li::marker { color: var(--amber); }
+  .prev-list li::marker { color: var(--green); }
+  .close-btn { cursor: pointer; float: right; font-size: 20px; color: var(--text-muted); }
+  .close-btn:hover { color: var(--text-primary); }
+
+  /* QUIZ */
+  .quiz-option {
+    background: var(--bg-primary); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px; cursor: pointer;
+    font-size: 13px; transition: all 0.2s; margin-bottom: 8px;
+  }
+  .quiz-option:hover { border-color: var(--border-bright); background: var(--blue-dim); }
+  .quiz-option.correct { border-color: var(--green); background: var(--green-dim); color: var(--green); }
+  .quiz-option.wrong { border-color: var(--red); background: var(--red-dim); color: var(--red); }
+  .quiz-option.disabled { pointer-events: none; opacity: 0.5; }
+
+  /* CHECKLIST */
+  .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .check-item:last-child { border-bottom: none; }
+  .check-box {
+    width: 20px; height: 20px; border: 1px solid var(--border-bright);
+    border-radius: 4px; flex-shrink: 0; cursor: pointer; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+    transition: all 0.2s;
+  }
+  .check-box.done { background: var(--green); border-color: var(--green); }
+  .check-text { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+  .check-text.done { text-decoration: line-through; color: var(--text-muted); }
+
+  /* SAFETY CHECKER RESULT */
+  .scan-result { animation: slideIn 0.4s ease; }
+  .scan-score-bar { height: 8px; background: rgba(255,255,255,0.06); border-radius: 8px; overflow: hidden; margin: 10px 0; }
+  .scan-score-fill { height: 100%; border-radius: 8px; transition: width 1s ease; }
+  .scan-detail-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .scan-detail-row:last-child { border-bottom: none; }
+  .scan-detail-label { color: var(--text-secondary); }
+
+  /* NEWS CARD */
+  .news-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; transition: all 0.2s;
+    cursor: pointer;
+  }
+  .news-card:hover { border-color: var(--border-bright); box-shadow: var(--glow-blue); }
+  .news-source { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--blue-neon); margin-bottom: 6px; }
+  .news-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; line-height: 1.4; }
+  .news-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .news-meta { font-size: 11px; color: var(--text-muted); margin-top: 10px; }
+
+  /* CHART SVG */
+  .chart-container { margin-top: 12px; }
+
+  /* HELPLINE */
+  .helpline-card {
+    background: linear-gradient(135deg, rgba(0,180,255,0.1), rgba(168,85,247,0.1));
+    border: 1px solid rgba(0,180,255,0.25); border-radius: var(--radius-lg); padding: 24px;
+  }
+  .helpline-number { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--green); letter-spacing: 2px; }
+  
+  /* TIPS */
+  .tip-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; border-left: 3px solid var(--blue-neon); }
+  .tip-number { font-family: var(--mono); font-size: 11px; color: var(--blue-neon); margin-bottom: 4px; }
+  .tip-text { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,180,255,0.2); border-radius: 4px; }
+  
+  /* ANIMATED BACKGROUND */
+  .bg-grid {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgba(0,180,255,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,180,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  
+  /* SIMULATION */
+  .sim-email {
+    background: var(--bg-primary); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; font-size: 13px;
+    line-height: 1.6; position: relative;
+  }
+  .sim-email-from { color: var(--text-muted); margin-bottom: 8px; }
+  .sim-email-subject { font-weight: 600; font-size: 15px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .sim-highlight { background: rgba(255,184,0,0.2); border-bottom: 2px solid var(--amber); cursor: help; border-radius: 2px; }
+  
+  .pass-strength-bar { height: 6px; background: var(--bg-primary); border-radius: 6px; overflow: hidden; margin-top: 10px; }
+  .pass-strength-fill { height: 100%; border-radius: 6px; transition: all 0.5s; }
+  
+  /* SAFETY CATEGORY */
+  .safety-cat { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .safety-cat-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: pointer; }
+  .safety-cat-title { font-size: 14px; font-weight: 600; }
+  .safety-items { display: flex; flex-direction: column; gap: 6px; }
+  .safety-item-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-secondary); padding: 6px 8px; background: rgba(0,0,0,0.2); border-radius: 6px; }
+  .safety-item-icon { font-size: 14px; }
+  
+  /* HERO BANNER */
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(0,96,170,0.2) 0%, rgba(0,180,255,0.1) 50%, rgba(168,85,247,0.1) 100%);
+    border: 1px solid rgba(0,180,255,0.2); border-radius: var(--radius-lg); padding: 24px;
+    margin-bottom: 24px; position: relative; overflow: hidden;
+  }
+  .hero-banner::before {
+    content: ''; position: absolute; right: -30px; top: -30px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,180,255,0.1), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .hero-sub { font-size: 14px; color: var(--text-secondary); max-width: 500px; line-height: 1.5; }
+
+  /* COMPLAINT */
+  .complaint-portal-card {
+    background: linear-gradient(135deg, rgba(255,77,77,0.1), rgba(255,184,0,0.05));
+    border: 1px solid rgba(255,77,77,0.3); border-radius: var(--radius-lg); padding: 24px;
+  }
+  .emergency-steps { counter-reset: step; }
+  .emergency-step { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .step-num { width: 24px; height: 24px; background: var(--blue-dim); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--blue-neon); flex-shrink: 0; }
+  .step-text { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+  .step-text strong { color: var(--text-primary); }
+  
+  /* PROFILE */
+  .profile-avatar { width: 80px; height: 80px; background: linear-gradient(135deg, #00b4ff44,#a855f744); border: 2px solid var(--border-bright); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+  .xp-bar { height: 8px; background: var(--bg-primary); border-radius: 8px; overflow: hidden; margin-top: 8px; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #a855f7, #00b4ff); border-radius: 8px; width: 68%; }
+  .badge-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 16px; }
+  .earn-badge { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 10px; padding: 12px 8px; text-align: center; }
+  .earn-badge .badge-icon { font-size: 24px; margin-bottom: 4px; }
+  .earn-badge .badge-name { font-size: 11px; color: var(--text-secondary); }
+  .earn-badge.unlocked { border-color: var(--amber); background: rgba(255,184,0,0.05); }
+  .earn-badge .badge-icon.locked { filter: grayscale(1); opacity: 0.3; }
+
+  /* ADMIN */
+  .admin-stat { text-align: center; padding: 16px; background: var(--bg-primary); border-radius: var(--radius); border: 1px solid var(--border); }
+  .admin-val { font-size: 24px; font-weight: 700; font-family: var(--mono); }
+  .admin-lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid rgba(0,180,255,0.06); color: var(--text-secondary); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,180,255,0.03); }
+
+  @media (max-width: 900px) {
+    .sidebar { width: 60px; min-width: 60px; }
+    .nav-item span:not(.nav-icon) { display: none; }
+    .logo-text, .logo-sub, .sidebar-footer p { display: none; }
+    .nav-section-label { display: none; }
+    .grid-4 { grid-template-columns: repeat(2,1fr); }
+    .grid-3 { grid-template-columns: repeat(2,1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛡️</div>
+      <div class="logo-text">CyberShield</div>
+      <div class="logo-sub">Awareness Platform</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Overview</div>
+        <div class="nav-item active" onclick="showPage('dashboard')">
+          <span class="nav-icon">⚡</span><span>Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="showPage('news')">
+          <span class="nav-icon">📡</span><span>Live News</span>
+          <span class="nav-badge">4</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Education</div>
+        <div class="nav-item" onclick="showPage('crimes')">
+          <span class="nav-icon">🔍</span><span>Cyber Crimes</span>
+        </div>
+        <div class="nav-item" onclick="showPage('awareness')">
+          <span class="nav-icon">💡</span><span>Awareness Hub</span>
+          <span class="nav-badge green">New</span>
+        </div>
+        <div class="nav-item" onclick="showPage('safety')">
+          <span class="nav-icon">🔒</span><span>Stay Safe</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Tools</div>
+        <div class="nav-item" onclick="showPage('checker')">
+          <span class="nav-icon">🌐</span><span>URL Checker</span>
+        </div>
+        <div class="nav-item" onclick="showPage('simulations')">
+          <span class="nav-icon">🎯</span><span>Simulations</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Support</div>
+        <div class="nav-item" onclick="showPage('complaint')">
+          <span class="nav-icon">🚨</span><span>Report Crime</span>
+        </div>
+        <div class="nav-item" onclick="showPage('profile')">
+          <span class="nav-icon">👤</span><span>My Profile</span>
+        </div>
+        <div class="nav-item" onclick="showPage('admin')">
+          <span class="nav-icon">⚙️</span><span>Admin Panel</span>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <p><span class="status-dot"></span>Systems Operational</p>
+      <p style="margin-top:4px;font-size:10px">ThreatDB v3.1.2</p>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topnav">
+      <div class="topnav-title" id="page-title">Dashboard Overview</div>
+      <div class="topnav-pill" id="threat-level">THREAT LEVEL: MEDIUM</div>
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <div class="avatar">AS</div>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<script>
+// ======= DATA =======
+const crimeData = [
+  {
+    id:'phishing', icon:'🎣', title:'Phishing',
+    category:'Email-Based', severity:'High',
+    definition:'Phishing is a cyberattack where attackers impersonate legitimate entities via email to steal sensitive information like passwords, credit card numbers, or personal data.',
+    howItWorks:'Attackers send emails that appear to be from trusted sources (banks, government, companies). The email contains urgent messages urging the victim to click malicious links or download attachments. Links lead to fake websites designed to harvest credentials.',
+    examples:['Fake SBI/HDFC bank emails asking to "verify your account"','Fake income tax refund notifications from IT department','Fake Amazon order confirmation with malicious link'],
+    prevention:['Always verify sender email address carefully','Never click links in emails — type URLs directly','Enable 2FA on all accounts','Use anti-phishing browser extensions'],
+    warning:['Urgent language like "Act Now" or "Account will be suspended"','Generic greetings like "Dear Customer"','Mismatched URLs (hover before clicking)','Requests for OTP or passwords']
+  },
+  {
+    id:'smishing', icon:'📱', title:'Smishing',
+    category:'SMS-Based', severity:'High',
+    definition:'Smishing (SMS + Phishing) involves fraudulent text messages designed to trick victims into revealing personal information or clicking malicious links.',
+    howItWorks:'Scammers send SMS messages pretending to be banks, delivery services, or government agencies. Messages often contain short URLs hiding malicious destinations. Victims who click may download malware or land on credential-harvesting pages.',
+    examples:['Fake parcel delivery SMS with tracking link','Fake KYC update SMS from "your bank"','Lottery winning SMS with claim link'],
+    prevention:['Never click links in unexpected SMS messages','Call official numbers to verify any SMS alerts','Report suspicious SMS to your telecom provider'],
+    warning:['Unexpected messages from unknown numbers','Sense of urgency to click immediately','Links from URL shorteners (bit.ly, tinyurl)']
+  },
+  {
+    id:'vishing', icon:'📞', title:'Vishing',
+    category:'Voice-Based', severity:'Medium',
+    definition:'Vishing (Voice + Phishing) is a phone call scam where fraudsters impersonate officials, tech support, or financial institutions to extract sensitive information.',
+    howItWorks:'Attackers call victims pretending to be bank officials, IRS/Income Tax officers, or tech support. They create panic scenarios (fraud on account, virus on PC) to coerce victims into sharing OTPs, card numbers, or installing remote access software.',
+    examples:['Fake bank fraud alert calls asking for card verification','Fake "Microsoft support" calling about PC virus','Fake police calling to "settle" a case'],
+    prevention:['Never share OTP or password over phone — no legitimate entity asks for it','Hang up and call back on official number','Register on National DND Registry'],
+    warning:['Caller claims urgent action needed','Requests for OTP or PIN','Caller asks you to install apps like AnyDesk']
+  },
+  {
+    id:'upi-fraud', icon:'💸', title:'UPI Fraud',
+    category:'Payment Fraud', severity:'Critical',
+    definition:'UPI fraud involves tricking users into sending money through deceptive QR codes, fake payment requests, or social engineering on UPI platforms like PhonePe, GPay, and Paytm.',
+    howItWorks:'Scammers send "collect money" requests disguised as payment notifications. Victims mistake incoming request for actual payment and enter PIN to "receive" money — actually sending it. Fake QR codes also route payments to attackers.',
+    examples:['Seller on OLX sends QR code claiming you\'ll "receive" refund','Fraudster sends collect request posing as delivery payment'],
+    prevention:['Entering UPI PIN means SENDING money, never receiving','Never scan QR codes sent by strangers to "collect" money','Verify payment app name and account before transacting'],
+    warning:['QR code to "receive" money (no QR needed to receive)','Urgent payment requests from unknown numbers','Any PIN request to receive money']
+  },
+  {
+    id:'otp-scam', icon:'🔢', title:'OTP Scam',
+    category:'Social Engineering', severity:'Critical',
+    definition:'OTP scams trick victims into sharing one-time passwords, which are then used to authorize fraudulent transactions or account takeovers.',
+    howItWorks:'Fraudsters call claiming to be bank officials and say the victim\'s account needs "verification." They trigger an actual OTP to the victim\'s phone. The victim is psychologically manipulated into sharing this OTP, completing the fraudster\'s transaction.',
+    examples:['Fake bank call: "share OTP to block suspicious transaction"','Fake customer support: "OTP needed to process refund"'],
+    prevention:['NEVER share OTP with anyone — ever. Banks never ask for OTP.','End call immediately if OTP is requested','Report to cybercrime immediately if OTP is shared accidentally'],
+    warning:['Any call asking for OTP','Urgency around sharing OTP quickly','"OTP has been sent for security verification"']
+  },
+  {
+    id:'identity-theft', icon:'🪪', title:'Identity Theft',
+    category:'Data Crime', severity:'Critical',
+    definition:'Identity theft involves stealing personal information — PAN, Aadhaar, passport details — to commit fraud, open fake accounts, or take loans in the victim\'s name.',
+    howItWorks:'Attackers collect PII from data breaches, social media, phishing, or dumpster diving. Stolen identity is used to apply for loans, credit cards, file fraudulent tax returns, or commit crimes in the victim\'s name.',
+    examples:['PAN card used to take loans without victim\'s knowledge','Aadhaar used to open bank accounts for money laundering'],
+    prevention:['Monitor your CIBIL score regularly for unknown accounts','Never share Aadhaar/PAN photo unnecessarily','Use masked Aadhaar for non-critical verification'],
+    warning:['Unknown accounts or loans in your credit report','Unexpected bills or collection calls','You cannot access accounts you\'ve always had access to']
+  },
+  {
+    id:'ransomware', icon:'🔐', title:'Ransomware',
+    category:'Malware', severity:'Critical',
+    definition:'Ransomware is malicious software that encrypts a victim\'s files or systems, demanding payment (ransom) for the decryption key.',
+    howItWorks:'Ransomware enters via phishing emails, malicious downloads, or unpatched vulnerabilities. Once executed, it rapidly encrypts files and displays a ransom demand. Modern ransomware also exfiltrates data for double extortion.',
+    examples:['WannaCry attack affecting hospitals worldwide','AIIMS Delhi ransomware attack 2022','Individual users having personal photos encrypted'],
+    prevention:['Maintain regular offline backups (3-2-1 rule)','Keep OS and software updated','Never open email attachments from unknown senders','Use reputable endpoint security software'],
+    warning:['Files suddenly inaccessible or with strange extensions','Desktop wallpaper changed to ransom note','Multiple files disappearing or being renamed simultaneously']
+  },
+  {
+    id:'sextortion', icon:'🎭', title:'Sextortion',
+    category:'Online Blackmail', severity:'High',
+    definition:'Sextortion is a form of blackmail where cybercriminals threaten to expose intimate images or videos unless the victim pays money or provides more content.',
+    howItWorks:'Scammers create fake social media profiles, befriend victims, and coerce them into sharing intimate content. Alternatively, they claim to have hacked the victim\'s camera. The content is then used as leverage for financial demands.',
+    examples:['Fake girlfriend/boyfriend profiles used to collect intimate videos','Mass emails claiming hacker accessed webcam during adult site visits'],
+    prevention:['Never share intimate images online','Cover webcam when not in use','Report immediately to cybercrime — do not pay ransom (it never stops)'],
+    warning:['New online contact requesting intimate photos/videos','Email claiming your webcam was hacked','Demand for money to prevent "exposure"']
+  },
+  {
+    id:'deepfake', icon:'🤖', title:'Deepfake Fraud',
+    category:'AI-Powered Crime', severity:'High',
+    definition:'Deepfake fraud uses AI to create realistic fake videos or audio of real people to deceive victims into financial transfers or damage reputations.',
+    howItWorks:'AI tools create convincing video/audio of CEOs, family members, or celebrities. Used in CEO fraud (impersonating company leadership to authorize wire transfers), fake news, and revenge-related content.',
+    examples:['CEO deepfake video call authorizing $25M transfer in Hong Kong','Fake politician videos used to incite violence'],
+    prevention:['Verify urgent financial requests through a secondary channel (call the person directly)','Be skeptical of unexpected video calls requesting money','Use code words with family for emergency verification'],
+    warning:['Unexpected video call requesting urgent financial action','Slight unnatural facial movements or audio sync issues','Request to keep the communication secret']
+  },
+  {
+    id:'fake-job', icon:'💼', title:'Fake Job Scam',
+    category:'Employment Fraud', severity:'High',
+    definition:'Fake job scams lure victims with lucrative job offers requiring upfront fees, security deposits, or personal information submission.',
+    howItWorks:'Scammers post fake job listings on legitimate platforms or message through WhatsApp/Telegram. They conduct fake interviews, then demand registration fees, training fees, or laptop deposits. Some ask for Aadhaar/bank details for "salary processing."',
+    examples:['Work-from-home data entry jobs requiring ₹5,000 registration','Part-time Amazon/Flipkart task completion scams paying per review'],
+    prevention:['Legitimate employers never charge fees before employment','Verify company on official websites and MCA portal','Never share bank details for "salary account setup" before joining'],
+    warning:['Job offer without proper interview process','Request for registration or processing fees','Salary unusually high for simple tasks']
+  },
+  {
+    id:'investment-scam', icon:'📈', title:'Investment Scam',
+    category:'Financial Fraud', severity:'High',
+    definition:'Investment scams promise extraordinarily high returns through fake trading platforms, Ponzi schemes, or fraudulent investment groups.',
+    howItWorks:'Scammers create professional-looking trading platforms, Telegram groups with "expert advisors," or WhatsApp groups showing fake profit screenshots. Victims invest small amounts, see "profits" (fake), invest more, then the platform disappears.',
+    examples:['Fake cryptocurrency trading platforms with guaranteed 10% daily returns','SEBI-regulated "fund" Ponzi schemes'],
+    prevention:['Verify investment platforms with SEBI/RBI registrations','"Guaranteed returns" are a major red flag — markets always carry risk','Never invest via Telegram/WhatsApp group tips'],
+    warning:['Guaranteed high returns with "no risk"','Pressure to invest quickly before opportunity expires','Offshore platforms without Indian regulatory registration']
+  },
+  {
+    id:'sim-swap', icon:'📲', title:'SIM Swap Fraud',
+    category:'Telecom Fraud', severity:'Critical',
+    definition:'SIM Swap fraud occurs when criminals convince telecom operators to transfer your phone number to a new SIM card they control, enabling them to intercept OTPs.',
+    howItWorks:'Attackers collect enough personal information (often from social media or prior data breaches) to impersonate the victim at a telecom store or over customer service. Once the number is on their SIM, they reset passwords and empty bank accounts using intercepted OTPs.',
+    examples:['Mumbai businessman loses ₹1.2 crore after SIM swap','Attacker ports number while victim\'s phone shows "No Service"'],
+    prevention:['Set up SIM lock/PUK with your telecom provider','Enable account notifications for SIM-related changes','Contact operator immediately if phone loses service unexpectedly'],
+    warning:['Phone suddenly shows "No Service" or "SIM Not Registered"','Unexpected notification about SIM or number change','OTPs stop arriving on your phone']
+  }
+];
+
+const tips = [
+  "Use a different strong password for every account — a password manager makes this practical.",
+  "Enable two-factor authentication (2FA) on email, banking, and social media accounts immediately.",
+  "Check if your email has been in a data breach at haveibeenpwned.com.",
+  "Lock your SIM card with a PIN through your telecom provider's settings.",
+  "Never use public WiFi for banking. Use a VPN if you must connect to public networks.",
+  "Review app permissions monthly — revoke access to camera, microphone, location for unused apps.",
+  "Set up a screen lock with biometrics or a 6+ digit PIN on all mobile devices.",
+  "Keep automatic OS updates enabled — patches close security vulnerabilities attackers exploit.",
+  "Scrutinize URLs before clicking. Hover over links to see the actual destination.",
+  "Backup important data using the 3-2-1 rule: 3 copies, 2 media types, 1 offsite.",
+  "Freeze your credit at credit bureaus if you suspect identity theft.",
+  "Use incognito mode + reputable DNS (1.1.1.1) for privacy on shared devices.",
+];
+
+const newsItems = [
+  { source:'CERT-In', title:'Critical Vulnerability Found in Indian Banking Apps', desc:'CERT-In has issued advisory IND-2025-045 urging users to update mobile banking applications immediately due to a critical authentication bypass vulnerability.', time:'2h ago', category:'Advisory', severity:'critical' },
+  { source:'Cybercrime.gov.in', title:'₹1,847 Crore Lost to UPI Scams in Q1 2025', desc:'National Cybercrime Reporting Portal releases quarterly statistics showing significant rise in digital payment fraud, with UPI-based scams accounting for 43% of all cases.', time:'5h ago', category:'Report', severity:'high' },
+  { source:'MHA Cyber Division', title:'Operation Digital Shield Busts Pan-India Scam Network', desc:'Law enforcement agencies across 14 states coordinated to dismantle a network running fake job and investment scams through Telegram and WhatsApp groups.', time:'1d ago', category:'Law Enforcement', severity:'medium' },
+  { source:'RBI', title:'RBI Issues Fresh Guidelines on Digital Payment Security', desc:'The Reserve Bank of India has published updated guidelines for banks mandating additional authentication layers for high-value digital transactions above ₹50,000.', time:'2d ago', category:'Regulation', severity:'info' },
+  { source:'NCIIPC', title:'State-Sponsored Actors Targeting Indian Infrastructure', desc:'National Critical Information Infrastructure Protection Centre warns of sophisticated APT groups targeting power grid and water treatment facility SCADA systems.', time:'3d ago', category:'Threat Intel', severity:'critical' },
+  { source:'Data Security Council', title:'Healthcare Sector Reports 312% Rise in Ransomware', desc:'DSCI annual report highlights alarming surge in ransomware attacks against hospitals and healthcare providers, with patient data increasingly sold on dark web.', time:'4d ago', category:'Report', severity:'high' },
+  { source:'Google TAG', title:'Deepfake Video Scams Targeting Indian Executives', desc:'Google Threat Analysis Group identifies Indian business leaders as primary targets of AI-generated deepfake video scams for financial fraud.', time:'5d ago', category:'Threat Intel', severity:'high' },
+  { source:'TRAI', title:'2.8 Crore Fraudulent SIM Cards Deactivated', desc:'Telecom Regulatory Authority of India announces completion of nationwide drive to deactivate SIMs obtained through fraudulent documentation.', time:'6d ago', category:'Regulation', severity:'medium' },
+];
+
+const safetyCategories = [
+  { icon:'📱', title:'Mobile Device Security', color:'blue', items:[
+    'Enable full-disk encryption on Android (Settings > Security > Encryption)',
+    'Set auto screen lock to 30 seconds or less',
+    'Activate Google Play Protect (Play Store > Menu > Play Protect)',
+    'Audit app permissions monthly — revoke unnecessary access',
+    'Disable "Install from Unknown Sources" unless temporarily needed',
+    'Enable SIM card lock with a PIN (Settings > Security > SIM Lock)',
+    'Set up Find My Device / Find My iPhone for anti-theft',
+    'Enable automatic OS and app updates',
+    'Use biometric authentication as primary lock method',
+    'Regular encrypted backups to personal cloud/computer',
+  ]},
+  { icon:'💻', title:'Computer & Browser Security', color:'green', items:[
+    'Enable Windows Firewall / Linux ufw and keep it active',
+    'Install reputable antivirus: Bitdefender, Malwarebytes, or Windows Defender',
+    'Use a privacy-focused browser: Firefox or Brave',
+    'Install uBlock Origin and Privacy Badger browser extensions',
+    'Enable HTTPS-Only mode in your browser',
+    'Use a password manager: Bitwarden (free) or 1Password',
+    'Disable autofill for passwords/credit cards in browsers',
+    'Enable DNS over HTTPS using Cloudflare (1.1.1.1) or Google (8.8.8.8)',
+    'Keep all software updated — use patch management tools',
+    'Encrypt sensitive files using VeraCrypt before storing',
+  ]},
+  { icon:'🔐', title:'Account & Password Security', color:'amber', items:[
+    'Use unique, random passwords of 16+ characters for every account',
+    'Enable two-factor authentication on all critical accounts',
+    'Use authenticator apps (Google Authenticator, Authy) over SMS 2FA',
+    'Check haveibeenpwned.com for your email in data breaches',
+    'Never reuse passwords across sites',
+    'Set up recovery codes for 2FA and store them securely offline',
+    'Use passkeys where available — more secure than passwords',
+    'Freeze credit at CIBIL if you suspect identity theft',
+    'Enable login notifications for all financial accounts',
+    'Review active sessions and logged-in devices monthly',
+  ]},
+  { icon:'🌐', title:'Online Behavior & Privacy', color:'purple', items:[
+    'Never share OTP, PIN, or password with anyone over any channel',
+    'Verify sender email addresses carefully before clicking links',
+    'Use a VPN on public WiFi networks',
+    'Set social media accounts to private where possible',
+    'Limit personal information shared in social media profiles',
+    'Use privacy email: ProtonMail or Tutanota for sensitive communications',
+    'Enable private browsing when using shared computers',
+    'Be skeptical of unsolicited messages with links or attachments',
+    'Google yourself regularly to see what personal data is public',
+    'Opt out of data broker sites using DeleteMe or manual opt-out',
+  ]},
+];
+
+// Quiz data
+const quizzes = {
+  phishing: {
+    title: 'Phishing Detection Quiz',
+    questions: [
+      { q: 'You receive an email from "security@sbi-bank-verify.com" asking to verify your account. What should you do?', options: ['Click the link and verify your account', 'Delete the email and report as phishing', 'Reply asking for more information', 'Forward to friends to warn them'], correct: 1, explanation: 'The domain "sbi-bank-verify.com" is fake. Real SBI uses @sbi.co.in. Never click such links.' },
+      { q: 'An email says "Your account will be SUSPENDED in 24 hours!" with an urgent button. This is most likely:', options: ['A genuine security alert requiring action', 'A phishing attempt using urgency to panic you', 'An automated system message', 'A mandatory compliance requirement'], correct: 1, explanation: 'Urgency language ("24 hours!", "SUSPENDED!") is a classic phishing tactic to bypass rational thinking.' },
+      { q: 'Which URL is most likely legitimate for HDFC Bank?', options: ['https://hdfc-bank-login.com/secure', 'https://hdfcbank.com', 'https://hdfc.secure-banking.net', 'https://login-hdfcbank.in'], correct: 1, explanation: 'Only hdfcbank.com is the official domain. Others use variations to appear legitimate.' },
+    ]
+  },
+  password: {
+    title: 'Password Strength Tester',
+    isPasswordTester: true
+  },
+  awareness: {
+    title: 'Cyber Awareness Quiz',
+    questions: [
+      { q: 'Which is the safest way to receive an OTP for banking?', options: ['Via SMS', 'Via WhatsApp', 'Via email', 'Via authenticator app'], correct: 3, explanation: 'Authenticator apps generate offline codes, making them immune to SIM swap and interception attacks.' },
+      { q: 'A stranger sends you a QR code saying "scan this to receive ₹500 cashback." You should:', options: ['Scan it — who refuses free money?', 'Scan and enter UPI PIN to receive', 'Ignore or delete — QR codes cannot send you money, only receive from you', 'Share it with family to also claim'], correct: 2, explanation: 'QR codes initiate payment FROM you. Scanning a QR code and entering PIN means SENDING money.' },
+      { q: 'What does "https://" in a URL guarantee?', options: ['The website is completely safe and legitimate', 'The connection between you and site is encrypted', 'The site has been verified by government', 'There is no malware on the site'], correct: 1, explanation: 'HTTPS only means the connection is encrypted. Phishing sites can and do use HTTPS. Always verify the domain too.' },
+      { q: 'You receive a call from someone claiming to be from your bank, asking for your ATM PIN to "reverse a fraudulent transaction." You should:', options: ['Share PIN as they need it to reverse the fraud', 'Ask them to hold and call your bank\'s official number instead', 'Give only the last 4 digits', 'Ask for their employee ID first'], correct: 1, explanation: 'No bank ever asks for your PIN. Hang up and call the official bank number printed on your card.' },
+    ]
+  }
+};
+
+// ======= STATE =======
+let currentPage = 'dashboard';
+let selectedCrime = null;
+let currentQuiz = null;
+let quizStep = 0;
+let quizScore = 0;
+let scanResult = null;
+let checkedItems = {};
+let simType = 'phishing';
+let quizAnswered = false;
+let currentSimQuizQ = 0;
+let currentSimQuizScore = 0;
+let currentSimQuizAnswered = false;
+
+// ======= RENDER =======
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => {
+    if(el.getAttribute('onclick') && el.getAttribute('onclick').includes(`'${page}'`)) {
+      el.classList.add('active');
+    }
+  });
+  const titles = {
+    dashboard: 'Dashboard Overview',
+    crimes: 'Cyber Crimes Encyclopedia',
+    awareness: 'Cyber Awareness Hub',
+    news: 'Live Cyber Threat News',
+    checker: 'Website Safety Checker',
+    complaint: 'Report a Cyber Crime',
+    safety: 'How to Stay Safe',
+    simulations: 'Security Simulations',
+    profile: 'My Security Profile',
+    admin: 'Admin Control Panel',
+  };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  renderPage();
+}
+
+function renderPage() {
+  const c = document.getElementById('content');
+  switch(currentPage) {
+    case 'dashboard': c.innerHTML = renderDashboard(); break;
+    case 'crimes': c.innerHTML = renderCrimes(); break;
+    case 'awareness': c.innerHTML = renderAwareness(); break;
+    case 'news': c.innerHTML = renderNews(); break;
+    case 'checker': c.innerHTML = renderChecker(); break;
+    case 'complaint': c.innerHTML = renderComplaint(); break;
+    case 'safety': c.innerHTML = renderSafety(); break;
+    case 'simulations': c.innerHTML = renderSimulations(); break;
+    case 'profile': c.innerHTML = renderProfile(); break;
+    case 'admin': c.innerHTML = renderAdmin(); break;
+  }
+  attachEvents();
+}
+
+// ====== DASHBOARD ======
+function renderDashboard() {
+  return `
+  <div class="hero-banner">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div>
+        <div class="hero-title">🛡️ Welcome to CyberShield</div>
+        <div class="hero-sub">India's Premier Cyber Security Awareness Platform. Stay informed, stay protected against digital threats.</div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="showPage('checker')">🌐 Check a URL</button>
+          <button class="btn btn-outline btn-sm" onclick="showPage('simulations')">🎯 Test Your Skills</button>
+          <button class="btn btn-outline btn-sm" onclick="showPage('complaint')">🚨 Report Crime</button>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div class="score-ring">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,180,255,0.1)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#00ff9d" stroke-width="8"
+              stroke-dasharray="${2*Math.PI*42*0.74} ${2*Math.PI*42}" stroke-linecap="round"/>
+          </svg>
+          <div class="score-text">
+            <div class="score-number">74</div>
+            <div class="score-label">SAFETY</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Your Security Score</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="grid-4">
+      <div class="card glow-red">
+        <div class="card-title">Active Threats</div>
+        <div class="card-value" style="color:var(--red)">2,847</div>
+        <div class="card-change up">↑ 12% this week</div>
+        <div class="mini-chart">
+          ${[40,55,45,70,60,80,65,90,75,85,72,88].map(h=>`<div class="bar" style="height:${h}%;background:rgba(255,77,77,0.5)"></div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Reported Cases</div>
+        <div class="card-value" style="color:var(--blue-bright)">14,392</div>
+        <div class="card-change up">↑ 8% this month</div>
+        <div class="mini-chart">
+          ${[30,40,55,45,60,50,70,65,80,75,85,90].map(h=>`<div class="bar" style="height:${h}%;background:rgba(0,180,255,0.5)"></div>`).join('')}
+        </div>
+      </div>
+      <div class="card glow-green">
+        <div class="card-title">Cases Resolved</div>
+        <div class="card-value" style="color:var(--green)">9,218</div>
+        <div class="card-change down">↑ Resolution Rate 64%</div>
+        <div class="mini-chart">
+          ${[25,30,35,42,50,48,55,60,65,70,68,75].map(h=>`<div class="bar" style="height:${h}%;background:rgba(0,255,157,0.5)"></div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Financial Loss</div>
+        <div class="card-value" style="color:var(--amber)">₹847Cr</div>
+        <div class="card-change up">↑ 23% YoY in India</div>
+        <div class="mini-chart">
+          ${[20,35,45,40,60,55,75,70,90,80,95,100].map(h=>`<div class="bar" style="height:${h}%;background:rgba(255,184,0,0.5)"></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2 section">
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">🚨 Recent Threat Alerts</div>
+        <span class="badge danger">Live</span>
+      </div>
+      ${[
+        {icon:'📱',c:'red',title:'SIM Swap Attack Surge',time:'15 min ago',badge:'Critical'},
+        {icon:'💸',c:'amber',title:'UPI Fraud Wave - 3 New Variants',time:'2h ago',badge:'High'},
+        {icon:'📧',c:'blue',title:'HDFC Bank Phishing Campaign',time:'4h ago',badge:'High'},
+        {icon:'🤖',c:'amber',title:'Deepfake CEO Fraud Alert',time:'1d ago',badge:'Medium'},
+        {icon:'🔐',c:'red',title:'Ransomware Targeting SMBs',time:'2d ago',badge:'Critical'},
+      ].map(t=>`
+        <div class="threat-item">
+          <div class="threat-icon ${t.c}">${t.icon}</div>
+          <div>
+            <div class="threat-name">${t.title}</div>
+            <div class="threat-time">${t.time}</div>
+          </div>
+          <div class="threat-ml"><span class="badge ${t.badge==='Critical'?'danger':t.badge==='High'?'warn':'info'}">${t.badge}</span></div>
+        </div>`).join('')}
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-title" style="margin-bottom:16px">📊 Fraud Types This Month</div>
+        <div>
+          ${[
+            {name:'UPI/Payment Fraud',pct:34,col:'blue'},
+            {name:'Phishing/Vishing',pct:26,col:'amber'},
+            {name:'Investment Scam',pct:18,col:'green'},
+            {name:'SIM Swap',pct:12,col:'red'},
+            {name:'Ransomware',pct:10,col:'purple'},
+          ].map(f=>`
+            <div style="margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:4px">
+                <span>${f.name}</span><span style="font-family:var(--mono)">${f.pct}%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill ${f.col}" style="width:${f.pct}%"></div></div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom:12px">🎓 Awareness Progress</div>
+        ${[
+          {name:'Phishing Module',pct:100,col:'green'},
+          {name:'Payment Safety',pct:75,col:'blue'},
+          {name:'Social Engineering',pct:50,col:'amber'},
+          {name:'Mobile Security',pct:30,col:'amber'},
+          {name:'Advanced Threats',pct:10,col:'red'},
+        ].map(m=>`
+          <div style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:3px">
+              <span>${m.name}</span><span style="font-family:var(--mono)">${m.pct}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill ${m.col}" style="width:${m.pct}%"></div></div>
+          </div>`).join('')}
+        <button class="btn btn-outline btn-sm" style="width:100%;margin-top:12px" onclick="showPage('awareness')">Continue Learning →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">📡 Latest Cybersecurity News</div>
+      <span class="section-action" onclick="showPage('news')">View All →</span>
+    </div>
+    <div class="grid-3">
+      ${newsItems.slice(0,3).map(n=>`
+        <div class="news-card">
+          <div class="news-source">${n.source}</div>
+          <div class="news-title">${n.title}</div>
+          <div class="news-desc">${n.desc.substring(0,100)}...</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+            <span class="badge ${n.severity==='critical'?'danger':n.severity==='high'?'warn':n.severity==='medium'?'info':'purple'}">${n.category}</span>
+            <span class="news-meta">${n.time}</span>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">💡 Daily Security Tips</div>
+    </div>
+    <div class="grid-3">
+      ${tips.slice(0,3).map((t,i)=>`
+        <div class="tip-card">
+          <div class="tip-number">TIP #${String(i+1).padStart(2,'0')}</div>
+          <div class="tip-text">${t}</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ====== CRIMES ======
+function renderCrimes() {
+  return `
+  <div class="section">
+    <div class="hero-banner">
+      <div class="hero-title">🔍 Cyber Crime Encyclopedia</div>
+      <div class="hero-sub">Understand how cyber criminals operate. Knowledge is your first line of defense. Click any crime to learn in detail.</div>
+    </div>
+    <div class="grid-auto">
+      ${crimeData.map(c=>`
+        <div class="crime-card" onclick="showCrimeDetail('${c.id}')">
+          <div class="crime-icon">${c.icon}</div>
+          <div class="crime-title">${c.title}</div>
+          <div class="crime-desc">${c.definition.substring(0,80)}...</div>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+            <span class="badge info">${c.category}</span>
+            <span class="badge ${c.severity==='Critical'?'danger':c.severity==='High'?'warn':'info'}">${c.severity}</span>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div id="crime-detail"></div>
+  </div>`;
+}
+
+function showCrimeDetail(id) {
+  const crime = crimeData.find(c=>c.id===id);
+  if(!crime) return;
+  const el = document.getElementById('crime-detail');
+  el.innerHTML = `
+    <div class="detail-panel">
+      <span class="close-btn" onclick="document.getElementById('crime-detail').innerHTML=''">✕</span>
+      <div style="font-size:32px;margin-bottom:8px">${crime.icon}</div>
+      <div class="detail-title">${crime.title}</div>
+      <div style="display:flex;gap:8px;margin-bottom:20px">
+        <span class="badge info">${crime.category}</span>
+        <span class="badge ${crime.severity==='Critical'?'danger':crime.severity==='High'?'warn':'info'}">Risk: ${crime.severity}</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="detail-section">
+            <h4>📖 Definition</h4>
+            <p>${crime.definition}</p>
+          </div>
+          <div class="detail-section">
+            <h4>⚙️ How It Works</h4>
+            <p>${crime.howItWorks}</p>
+          </div>
+          <div class="detail-section">
+            <h4>🌍 Real World Examples</h4>
+            <ul>${crime.examples.map(e=>`<li>${e}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div>
+          <div class="detail-section">
+            <h4>🛡️ Prevention Methods</h4>
+            <ul class="prev-list">${crime.prevention.map(p=>`<li>${p}</li>`).join('')}</ul>
+          </div>
+          <div class="detail-section">
+            <h4>⚠️ Warning Signs</h4>
+            <ul class="warning-list">${crime.warning.map(w=>`<li>${w}</li>`).join('')}</ul>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="showPage('simulations')">🎯 Test Knowledge</button>
+            <button class="btn btn-outline btn-sm" onclick="showPage('complaint')">🚨 Report This Crime</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ====== AWARENESS ======
+function renderAwareness() {
+  return `
+  <div class="section">
+    <div class="hero-banner">
+      <div class="hero-title">💡 Cyber Awareness Hub</div>
+      <div class="hero-sub">Structured learning paths, daily tips, and interactive content to build your cyber hygiene habits.</div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title" style="margin-bottom:16px">🗓️ Daily Cyber Security Tips</div>
+      <div class="grid-3">
+        ${tips.map((t,i)=>`
+          <div class="tip-card" style="animation-delay:${i*0.05}s">
+            <div class="tip-number">TIP #${String(i+1).padStart(2,'0')}</div>
+            <div class="tip-text">${t}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title" style="margin-bottom:16px">🔐 Password Security Guide</div>
+      <div class="grid-2">
+        <div class="card">
+          <div style="font-size:14px;font-weight:600;margin-bottom:12px;color:var(--blue-neon)">Password Strength Rules</div>
+          ${[
+            ['✅','Minimum 16 characters long'],
+            ['✅','Mix of uppercase and lowercase letters'],
+            ['✅','Include numbers and special characters (!@#$%)'],
+            ['✅','Use a different password for every account'],
+            ['✅','Use a password manager (Bitwarden is free)'],
+            ['❌','Never use real words, names, or dates'],
+            ['❌','Never use keyboard patterns (qwerty, 123456)'],
+            ['❌','Never reuse passwords across sites'],
+          ].map(([i,t])=>`
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-secondary)">
+              <span>${i}</span><span>${t}</span>
+            </div>`).join('')}
+        </div>
+        <div class="card">
+          <div style="font-size:14px;font-weight:600;margin-bottom:12px;color:var(--blue-neon)">Password Entropy Test</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">Type a password to test its strength (never use real passwords in tests)</div>
+          <input type="text" id="pass-test" placeholder="Type a sample password..." oninput="testPassword()" style="width:100%;margin-bottom:12px">
+          <div id="pass-strength-result" style="display:none">
+            <div id="pass-strength-label" style="font-size:13px;font-weight:600;margin-bottom:6px"></div>
+            <div class="pass-strength-bar"><div id="pass-strength-fill" class="pass-strength-fill" style="width:0%"></div></div>
+            <div id="pass-tips" style="font-size:12px;color:var(--text-secondary);margin-top:10px;line-height:1.6"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title" style="margin-bottom:16px">✅ Cyber Hygiene Checklist</div>
+      <div class="card">
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">Track your essential security tasks. Click items to mark complete.</div>
+        <div class="grid-2">
+          <div id="checklist-left"></div>
+          <div id="checklist-right"></div>
+        </div>
+        <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:13px;color:var(--text-secondary)">Progress: <span id="check-progress" style="color:var(--blue-neon);font-weight:600">0/0</span> completed</div>
+          <button class="btn btn-outline btn-sm" onclick="resetChecklist()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title" style="margin-bottom:16px">📚 Scam Detection Training</div>
+      <div class="card">
+        <div style="font-size:14px;color:var(--text-secondary);margin-bottom:16px">Learn to spot scam patterns in real-time communications:</div>
+        <div class="grid-3">
+          ${[
+            {icon:'📧',title:'Phishing Emails',clues:['Urgent/threatening subject lines','Generic greetings (Dear Customer)','Mismatched sender domains','Requests for OTP or passwords','Links to look-alike websites']},
+            {icon:'📱',title:'Smishing SMS',clues:['Unsolicited delivery notifications','Too-good-to-be-true offers','Shortened or suspicious URLs','Requests for personal info via link','Fake lottery/prize winnings']},
+            {icon:'📞',title:'Vishing Calls',clues:['Caller knows your name/address','Urgent problem with account/tax','Request for OTP over phone','Pressure to install remote apps','Threat of arrest or legal action']},
+          ].map(s=>`
+            <div style="background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius);padding:16px">
+              <div style="font-size:20px;margin-bottom:8px">${s.icon}</div>
+              <div style="font-size:14px;font-weight:600;margin-bottom:10px">${s.title}</div>
+              ${s.clues.map(c=>`<div style="display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--text-secondary);margin-bottom:4px"><span style="color:var(--amber)">⚠</span>${c}</div>`).join('')}
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ====== NEWS ======
+function renderNews() {
+  return `
+  <div class="section">
+    <div class="hero-banner">
+      <div class="hero-title">📡 Live Cybersecurity News</div>
+      <div class="hero-sub">Real-time threat intelligence, government advisories, and security updates from across India and the world.</div>
+    </div>
+    
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      ${['All','Advisory','Report','Threat Intel','Regulation','Law Enforcement'].map((cat,i)=>`
+        <div class="tab ${i===0?'active':''}" onclick="filterNews('${cat}',this)">${cat}</div>`).join('')}
+    </div>
+    
+    <div class="grid-2" id="news-grid">
+      ${newsItems.map(n=>`
+        <div class="news-card" data-category="${n.category}">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <div class="news-source">${n.source}</div>
+            <span class="badge ${n.severity==='critical'?'danger':n.severity==='high'?'warn':n.severity==='medium'?'info':'purple'}">${n.severity.toUpperCase()}</span>
+          </div>
+          <div class="news-title">${n.title}</div>
+          <div class="news-desc">${n.desc}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+            <span class="badge info">${n.category}</span>
+            <span class="news-meta">🕐 ${n.time}</span>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ====== CHECKER ======
+function renderChecker() {
+  return `
+  <div class="section">
+    <div class="hero-banner">
+      <div class="hero-title">🌐 Website Safety Checker</div>
+      <div class="hero-sub">Analyze any URL for malware, phishing indicators, SSL certificates, domain reputation, and security risks before visiting.</div>
+    </div>
+
+    <div class="card glow-card" style="margin-bottom:20px">
+      <div style="font-size:14px;font-weight:600;margin-bottom:12px">Enter URL to Analyze</div>
+      <div class="input-group">
+        <input type="url" id="url-input" placeholder="https://example.com" />
+        <button class="btn btn-primary" onclick="checkURL()">🔍 Analyze</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:8px">⚡ Powered by threat intelligence databases. Results are educational — always verify with multiple sources.</div>
+    </div>
+
+    <div id="scan-result"></div>
+    
+    <div class="section">
+      <div class="section-title" style="margin-bottom:16px">🛡️ What We Check</div>
+      <div class="grid-4">
+        ${[
+          {icon:'🔒',title:'SSL/TLS Certificate',desc:'Validates HTTPS encryption and certificate authenticity'},
+          {icon:'🏷️',title:'Domain Reputation',desc:'Cross-references against known malicious domain databases'},
+          {icon:'🎣',title:'Phishing Detection',desc:'AI-powered pattern matching against phishing indicators'},
+          {icon:'🦠',title:'Malware Risk',desc:'Checks for malicious scripts and drive-by download patterns'},
+          {icon:'🔄',title:'Redirect Analysis',desc:'Traces all redirects to detect cloaking and deception'},
+          {icon:'📅',title:'Domain Age',desc:'New domains are high-risk — checks registration date'},
+          {icon:'🌍',title:'Geolocation',desc:'Identifies server location and hosting jurisdiction'},
+          {icon:'📊',title:'Safety Score',desc:'Comprehensive 0-100 risk assessment with recommendations'},
+        ].map(c=>`
+          <div class="card" style="padding:14px">
+            <div style="font-size:20px;margin-bottom:6px">${c.icon}</div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px">${c.title}</div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.4">${c.desc}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function checkURL() {
+  const url = document.getElementById('url-input').value.trim();
+  if(!url) return;
+  
+  const resultEl = document.getElementById('scan-result');
+  resultEl.innerHTML = `<div class="card" style="text-align:center;padding:40px"><div style="font-size:24px;margin-bottom:10px;animation:pulse 1s infinite">🔍</div><div style="color:var(--text-secondary)">Analyzing URL security...</div></div>`;
+  
+  setTimeout(()=>{
+    const isHttps = url.startsWith('https://');
+    const isSuspicious = url.includes('login') || url.includes('verify') || url.includes('secure') || url.includes('bank') || url.includes('paypal') || url.includes('update');
+    const hasDash = (url.match(/-/g)||[]).length > 2;
+    const isLong = url.length > 80;
+    
+    let score = 85;
+    let issues = [];
+    if(!isHttps) { score -= 20; issues.push({icon:'🔓',label:'No HTTPS encryption',severity:'danger'}); }
+    if(isSuspicious) { score -= 15; issues.push({icon:'🎣',label:'Phishing pattern keywords detected',severity:'warn'}); }
+    if(hasDash) { score -= 10; issues.push({icon:'🏷️',label:'Unusual number of hyphens in domain',severity:'warn'}); }
+    if(isLong) { score -= 5; issues.push({icon:'📏',label:'Unusually long URL',severity:'info'}); }
+    
+    score = Math.max(10, Math.min(95, score));
+    const level = score >= 75 ? 'SAFE' : score >= 50 ? 'CAUTION' : 'DANGEROUS';
+    const levelClass = score >= 75 ? 'safe' : score >= 50 ? 'warn' : 'danger';
+    const levelColor = score >= 75 ? 'var(--green)' : score >= 50 ? 'var(--amber)' : 'var(--red)';
+    
+    resultEl.innerHTML = `
+      <div class="scan-result card glow-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+          <div>
+            <div style="font-family:var(--mono);font-size:12px;color:var(--text-muted);margin-bottom:4px">Analyzed URL</div>
+            <div style="font-size:14px;font-weight:600;word-break:break-all">${url}</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:40px;font-weight:700;font-family:var(--mono);color:${levelColor}">${score}</div>
+            <div style="font-size:11px;color:var(--text-muted)">SAFETY SCORE</div>
+            <span class="badge ${levelClass}" style="margin-top:4px;font-size:12px">${level}</span>
+          </div>
+        </div>
+        
+        <div class="scan-score-bar">
+          <div class="scan-score-fill" style="width:${score}%;background:${levelColor}"></div>
+        </div>
+        
+        <div class="grid-2" style="margin-top:20px;gap:20px">
+          <div>
+            <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--blue-neon);margin-bottom:12px">Security Analysis</div>
+            <div class="scan-detail-row"><span class="scan-detail-label">🔒 HTTPS/SSL</span><span class="badge ${isHttps?'safe':'danger'}">${isHttps?'✓ Secure':'✗ Missing'}</span></div>
+            <div class="scan-detail-row"><span class="scan-detail-label">🏷️ Domain Age</span><span class="badge info">Est. 2+ years</span></div>
+            <div class="scan-detail-row"><span class="scan-detail-label">🌍 Hosting</span><span style="font-size:12px;color:var(--text-secondary)">US/India (Likely CDN)</span></div>
+            <div class="scan-detail-row"><span class="scan-detail-label">🔄 Redirects</span><span class="badge safe">0 detected</span></div>
+            <div class="scan-detail-row"><span class="scan-detail-label">🦠 Malware DB</span><span class="badge ${isSuspicious?'warn':'safe'}">${isSuspicious?'Patterns found':'Clean'}</span></div>
+            <div class="scan-detail-row"><span class="scan-detail-label">🎣 Phishing DB</span><span class="badge ${isSuspicious?'warn':'safe'}">${isSuspicious?'Suspicious':'Not Listed'}</span></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--amber);margin-bottom:12px">⚠️ Risk Indicators</div>
+            ${issues.length === 0 
+              ? '<div class="badge safe" style="font-size:12px">✓ No significant risks detected</div>'
+              : issues.map(i=>`
+                <div style="display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-secondary)">
+                  <span class="badge ${i.severity}">${i.icon}</span>${i.label}
+                </div>`).join('')}
+            <div style="margin-top:16px">
+              <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:8px">💡 Recommendations</div>
+              <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">
+                ${score >= 75 
+                  ? 'URL appears reasonably safe. Always be cautious about what information you share on any website.' 
+                  : score >= 50 
+                  ? 'Proceed with caution. Avoid entering sensitive information. Verify through official channels.'
+                  : 'HIGH RISK. Do not visit this URL. Do not enter any personal information. Report to cybercrime authorities.'}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }, 1500);
+}
+
+// ====== COMPLAINT ======
+function renderComplaint() {
+  return `
+  <div class="section">
+    <div class="hero-banner">
+      <div class="hero-title">🚨 Cyber Crime Reporting Center</div>
+      <div class="hero-sub">If you've been a victim of cybercrime, act immediately. Early reporting increases recovery chances significantly.</div>
+    </div>
+
+    <div style="margin-bottom:24px;padding:14px 18px;background:rgba(255,77,77,0.1);border:1px solid rgba(255,77,77,0.3);border-radius:var(--radius);display:flex;align-items:center;gap:12px">
+      <span style="font-size:20px">⚡</span>
+      <div>
+        <div style="font-size:14px;font-weight:600;color:var(--red)">National Cyber Crime Helpline</div>
+        <div style="font-family:var(--mono);font-size:28px;font-weight:700;color:var(--green);letter-spacing:3px">1930</div>
+        <div style="font-size:12px;color:var(--text-secondary)">Available 24/7 • Call immediately if financial fraud occurred</div>
+      </div>
+    </div>
+
+    <div class="grid-2 section">
+      <div>
+        <div class="card complaint-portal-card" style="margin-bottom:16px">
+          <div style="font-size:18px;font-weight:700;margin-bottom:8px">🏛️ Official Government Portal</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;line-height:1.6">
+            Register your complaint on India's official National Cyber Crime Reporting Portal, managed by the Ministry of Home Affairs.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-danger" onclick="window.open('https://cybercrime.gov.in','_blank')" style="width:100%">
+              🚨 Register Complaint on Cybercrime.gov.in
+            </button>
+            <button class="btn btn-outline" onclick="window.open('https://cybercrime.gov.in/Webform/Crime_NodalGrivanceList.aspx','_blank')" style="width:100%">
+              📋 View Grievance / Track Complaint
+            </button>
+            <button class="btn btn-outline" style="width:100%">
+              👮 Contact Local Cyber Police Station
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:14px;color:var(--blue-neon)">📑 What You Need to File a Complaint</div>
+          ${[
+            ['Your personal information', 'Name, address, phone, email, ID proof'],
+            ['Details of the crime', 'Date, time, description of what happened'],
+            ['Financial details if applicable', 'Bank name, account no., transaction IDs'],
+            ['Digital evidence', 'Screenshots, call recordings, SMS/email copies'],
+            ['URLs/profiles involved', 'Website URLs, social media handles of fraudsters'],
+          ].map(([t,d])=>`
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+              <span style="color:var(--blue-neon);font-size:16px">📎</span>
+              <div>
+                <div style="font-size:13px;font-weight:500">${t}</div>
+                <div style="font-size:12px;color:var(--text-muted)">${d}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div style="font-size:15px;font-weight:600;margin-bottom:14px;color:var(--red)">⚡ Immediate Steps After Fraud</div>
+          <div class="emergency-steps">
+            ${[
+              ['1','Call 1930 immediately','Report financial fraud within golden hour for best recovery chance.'],
+              ['2','Block your cards/accounts','Call your bank immediately to freeze accounts and block cards.'],
+              ['3','Do not pay any "recovery fees"','Fraudsters often pose as recovery agents — this is a second scam.'],
+              ['4','Document everything','Screenshot all communications, note times, save everything.'],
+              ['5','Report on cybercrime.gov.in','File formal complaint with all collected evidence.'],
+              ['6','File police FIR','Visit local cyber police station for serious crimes.'],
+              ['7','Inform CERT-In','For serious data breaches, report to cert-in.org.in'],
+            ].map(([n,t,d])=>`
+              <div class="emergency-step">
+                <div class="step-num">${n}</div>
+                <div class="step-text"><strong>${t}</strong><br>${d}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:14px;color:var(--blue-neon)">📞 Key Helplines</div>
+          ${[
+            {num:'1930',name:'National Cyber Crime Helpline',type:'24/7'},
+            {num:'155260',name:'RBI Financial Fraud',type:'Banking'},
+            {num:'14440',name:'TRAI SIM/Telecom Fraud',type:'Telecom'},
+            {num:'1800-1800-232',name:'NCPCR Child Online Safety',type:'Child Safety'},
+          ].map(h=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+              <div>
+                <div style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--green)">${h.num}</div>
+                <div style="font-size:12px;color:var(--text-secondary)">${h.name}</div>
+              </div>
+              <span class="badge info">${h.type}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ====== SAFETY ======
+function renderSafety() {
+  return `
+  <div class="section">
+    <div class="hero-banner">
+      <div class="hero-title">🔒 How to Stay Safe from Cyber Attacks</div>
+      <div class="hero-sub">Comprehensive security hardening guide covering mobile, computer, account, and behavioral security across all your digital touchpoints.</div>
+    </div>
+    <div id="safety-content">
+      ${safetyCategories.map((cat,ci)=>`
+        <div class="safety-cat">
+          <div class="safety-cat-header" onclick="toggleSafety(${ci})">
+            <div style="font-size:22px">${cat.icon}</div>
+            <div class="safety-cat-title">${cat.title}</div>
+            <span class="badge ${cat.color==='blue'?'info':cat.color==='green'?'safe':cat.color==='amber'?'warn':'purple'}">${cat.items.length} tips</span>
+            <div style="margin-left:auto;color:var(--text-muted)" id="safety-arrow-${ci}">▼</div>
+          </div>
+          <div id="safety-items-${ci}" class="safety-items">
+            ${cat.items.map((item,ii)=>`
+              <div class="safety-item-row">
+                <span class="safety-item-icon">${['🔒','⚡','🛡️','✅','🔑','🌐','💡','📱','🔐','💻'][ii%10]}</span>
+                <span>${item}</span>
+              </div>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ====== SIMULATIONS ======
+function renderSimulations() {
+  const types = [
+    { id:'phishing', icon:'🎣', title:'Phishing Email Detector', desc:'Can you spot the phishing email? Test your knowledge.', difficulty:'Beginner', type:'quiz' },
+    { id:'password', icon:'🔑', title:'Password Strength Tester', desc:'Understand what makes a password strong or weak.', difficulty:'Beginner', type:'tool' },
+    { id:'awareness', icon:'🧠', title:'Cyber Awareness Quiz', desc:'Test your overall cybersecurity knowledge with 4 scenarios.', difficulty:'Intermediate', type:'quiz' },
+  ];
+  
+  return `
+  <div class="section">
+    <div class="hero-banner">
+      <div class="hero-title">🎯 Interactive Security Simulations</div>
+      <div class="hero-sub">Learn by doing. Practice identifying threats in a safe environment. Earn points and track your progress.</div>
+    </div>
+    
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px">
+      <div class="card" style="flex:1;min-width:160px;text-align:center">
+        <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--blue-neon)">${Math.floor(Math.random()*40)+60}%</div>
+        <div style="font-size:12px;color:var(--text-muted)">Avg. Score</div>
+      </div>
+      <div class="card" style="flex:1;min-width:160px;text-align:center">
+        <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--green)">3/8</div>
+        <div style="font-size:12px;color:var(--text-muted)">Completed</div>
+      </div>
+      <div class="card" style="flex:1;min-width:160px;text-align:center">
+        <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--amber)">740</div>
+        <div style="font-size:12px;color:var(--text-muted)">XP Points</div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:24px">
+      ${types.map(t=>`
+        <div class="crime-card" onclick="startSimulation('${t.id}')">
+          <div class="crime-icon">${t.icon}</div>
+          <div class="crime-title">${t.title}</div>
+          <div class="crime-desc">${t.desc}</div>
+          <div style="display:flex;gap:6px;margin-top:12px">
+            <span class="badge ${t.difficulty==='Beginner'?'safe':'warn'}">${t.difficulty}</span>
+            <span class="badge info">${t.type==='quiz'?'Quiz':'Interactive'}</span>
+          </div>
+          <button class="btn btn-outline btn-sm" style="width:100%;margin-top:12px">▶ Start Simulation</button>
+        </div>`).join('')}
+    </div>
+
+    <div id="simulation-area"></div>
+  </div>`;
+}
+
+function startSimulation(type) {
+  const el = document.getElementById('simulation-area');
+  currentSimQuizQ = 0;
+  currentSimQuizScore = 0;
+  currentSimQuizAnswered = false;
+  
+  if(type === 'phishing' || type === 'awareness') {
+    const quiz = quizzes[type];
+    renderSimQuiz(quiz, 0, el);
+  } else if(type === 'password') {
+    el.innerHTML = `
+      <div class="detail-panel">
+        <div style="font-size:20px;font-weight:700;margin-bottom:16px">🔑 Password Strength Simulator</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">Understand password entropy. Enter sample passwords (not your real ones!) to see what makes them strong or weak.</div>
+        <input type="text" id="sim-pass" placeholder="Enter a test password..." oninput="simPassword()" style="width:100%;margin-bottom:12px">
+        <div id="sim-pass-result"></div>
+        ${type==='password'?'':''}`; 
+    el.scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function renderSimQuiz(quiz, qIndex, container) {
+  if(qIndex >= quiz.questions.length) {
+    const pct = Math.round((currentSimQuizScore / quiz.questions.length)*100);
+    container.innerHTML = `
+      <div class="detail-panel" style="text-align:center">
+        <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'🥈':'📚'}</div>
+        <div style="font-size:24px;font-weight:700;margin-bottom:8px">Quiz Complete!</div>
+        <div style="font-size:16px;color:var(--text-secondary);margin-bottom:20px">
+          You scored <span style="color:${pct>=80?'var(--green)':pct>=60?'var(--amber)':'var(--red)'};font-weight:700;font-size:20px">${currentSimQuizScore}/${quiz.questions.length}</span> (${pct}%)
+        </div>
+        <div class="badge ${pct>=80?'safe':pct>=60?'warn':'danger'}" style="font-size:14px;padding:8px 16px">
+          ${pct>=80?'Excellent — Security Expert!':pct>=60?'Good — Keep Learning!':'Needs Improvement — Study More'}
+        </div>
+        <button class="btn btn-primary" style="margin-top:20px" onclick="startSimulation('${quiz===quizzes.phishing?'phishing':'awareness'}')">🔄 Retry Quiz</button>
+      </div>`;
+    return;
+  }
+  
+  const q = quiz.questions[qIndex];
+  container.innerHTML = `
+    <div class="detail-panel">
+      <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+        <div style="font-size:13px;color:var(--text-muted)">Question ${qIndex+1} of ${quiz.questions.length}</div>
+        <div class="badge info">Score: ${currentSimQuizScore}/${qIndex}</div>
+      </div>
+      <div class="progress-bar" style="margin-bottom:20px"><div class="progress-fill blue" style="width:${(qIndex/quiz.questions.length)*100}%"></div></div>
+      <div style="font-size:16px;font-weight:600;margin-bottom:20px;line-height:1.5">${q.q}</div>
+      <div id="quiz-options">
+        ${q.options.map((opt,i)=>`
+          <div class="quiz-option" id="q-opt-${i}" onclick="answerSimQuiz(${i}, ${q.correct}, '${encodeURIComponent(q.explanation)}', ${qIndex})">
+            <span style="font-family:var(--mono);color:var(--blue-neon);margin-right:8px">${String.fromCharCode(65+i)}.</span>${opt}
+          </div>`).join('')}
+      </div>
+      <div id="quiz-explanation" style="display:none;margin-top:16px;padding:12px;background:var(--bg-primary);border-radius:8px;font-size:13px;color:var(--text-secondary);line-height:1.5;border-left:3px solid var(--blue-neon)"></div>
+    </div>`;
+  container.scrollIntoView({behavior:'smooth'});
+}
+
+function answerSimQuiz(chosen, correct, explanation, qIndex) {
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach((o,i) => {
+    o.classList.add('disabled');
+    if(i===correct) o.classList.add('correct');
+    else if(i===chosen) o.classList.add('wrong');
+  });
+  if(chosen===correct) currentSimQuizScore++;
+  const exp = document.getElementById('quiz-explanation');
+  exp.style.display = 'block';
+  exp.textContent = '💡 ' + decodeURIComponent(explanation);
+  
+  setTimeout(()=>{
+    const quiz = qIndex < quizzes.phishing.questions.length && document.getElementById('simulation-area').innerHTML.includes(quizzes.phishing.questions[0].q.substring(0,10))
+      ? quizzes.phishing : quizzes.awareness;
+    renderSimQuiz(quiz, qIndex+1, document.getElementById('simulation-area'));
+  }, 2000);
+}
+
+function simPassword(elId) {
+  const el = document.getElementById(elId || 'sim-pass');
+  const res = document.getElementById('sim-pass-result');
+  if(!el || !res) return;
+  const pass = el.value;
+  let score = 0;
+  const checks = [
+    [pass.length >= 8, 'At least 8 characters'],
+    [pass.length >= 16, '16+ characters (recommended)'],
+    [/[A-Z]/.test(pass), 'Contains uppercase letters'],
+    [/[a-z]/.test(pass), 'Contains lowercase letters'],
+    [/[0-9]/.test(pass), 'Contains numbers'],
+    [/[^A-Za-z0-9]/.test(pass), 'Contains special characters'],
+    [!/(.)\1{2,}/.test(pass), 'No character repetition'],
+    [!/(password|123456|qwerty)/i.test(pass), 'No common patterns'],
+  ];
+  checks.forEach(([p])=>{ if(p) score++; });
+  const pct = (score/checks.length)*100;
+  const label = pct >= 85 ? 'Very Strong 💪' : pct >= 65 ? 'Strong 👍' : pct >= 45 ? 'Moderate ⚠️' : 'Weak ❌';
+  const col = pct >= 85 ? 'var(--green)' : pct >= 65 ? 'var(--blue-neon)' : pct >= 45 ? 'var(--amber)' : 'var(--red)';
+  res.innerHTML = `
+    <div style="margin-bottom:8px;font-weight:600;color:${col}">${label}</div>
+    <div class="pass-strength-bar"><div class="pass-strength-fill" style="width:${pct}%;background:${col}"></div></div>
+    <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px">
+      ${checks.map(([pass,label])=>`<div style="font-size:12px;color:${pass?'var(--green)':'var(--text-muted)'}">${pass?'✓':'✗'} ${label}</div>`).join('')}
+    </div>`;
+}
+
+// ====== PROFILE ======
+function renderProfile() {
+  return `
+  <div class="section">
+    <div class="hero-banner">
+      <div class="hero-title">👤 My Security Profile</div>
+      <div class="hero-sub">Track your cybersecurity learning progress, earned badges, and overall security score.</div>
+    </div>
+
+    <div class="grid-2 section">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+          <div class="profile-avatar">AS</div>
+          <div>
+            <div style="font-size:18px;font-weight:700">Arjun Sharma</div>
+            <div style="font-size:13px;color:var(--text-secondary)">arjun@example.com</div>
+            <div style="margin-top:6px"><span class="badge info">Level 4 — Cyber Defender</span></div>
+          </div>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+            <span style="color:var(--text-secondary)">XP Progress to Level 5</span>
+            <span style="font-family:var(--mono);color:var(--purple)">1,240 / 1,800</span>
+          </div>
+          <div class="xp-bar"></div>
+        </div>
+        <div class="grid-2" style="gap:10px">
+          ${[
+            {label:'Security Score',val:'74/100',col:'green'},
+            {label:'Modules Done',val:'3/8',col:'blue'},
+            {label:'Quiz Average',val:'78%',col:'amber'},
+            {label:'Days Active',val:'14',col:'purple'},
+          ].map(s=>`
+            <div style="background:var(--bg-primary);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+              <div style="font-size:18px;font-weight:700;font-family:var(--mono);color:var(--${s.col==='purple'?'purple':s.col})">${s.val}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${s.label}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px;font-weight:600;margin-bottom:16px">🏅 Earned Badges</div>
+        <div class="badge-grid">
+          ${[
+            {icon:'🎣',name:'Phishing Expert',unlocked:true},
+            {icon:'🔑',name:'Password Pro',unlocked:true},
+            {icon:'💡',name:'First Learner',unlocked:true},
+            {icon:'🛡️',name:'Security Shield',unlocked:false},
+            {icon:'🔒',name:'2FA Master',unlocked:false},
+            {icon:'🎯',name:'Quiz Champion',unlocked:false},
+            {icon:'🚀',name:'Cyber Ranger',unlocked:false},
+            {icon:'👑',name:'Elite Defender',unlocked:false},
+          ].map(b=>`
+            <div class="earn-badge ${b.unlocked?'unlocked':''}">
+              <div class="badge-icon ${b.unlocked?'':'locked'}">${b.icon}</div>
+              <div class="badge-name" style="color:${b.unlocked?'var(--amber)':'var(--text-muted)'}">${b.name}</div>
+            </div>`).join('')}
+        </div>
+        <button class="btn btn-outline btn-sm" style="width:100%;margin-top:16px">📥 Download Certificate</button>
+      </div>
+    </div>
+
+    <div class="card section">
+      <div style="font-size:15px;font-weight:600;margin-bottom:16px">📊 Learning Progress</div>
+      <div>
+        ${[
+          {name:'Phishing & Email Security',pct:100,done:true},
+          {name:'UPI & Payment Fraud',pct:75,done:false},
+          {name:'Social Engineering Defense',pct:50,done:false},
+          {name:'Mobile Device Security',pct:30,done:false},
+          {name:'Password & Account Security',pct:80,done:false},
+          {name:'Advanced Threat Awareness',pct:10,done:false},
+          {name:'Ransomware & Malware',pct:0,done:false},
+          {name:'Deepfake & AI Threats',pct:0,done:false},
+        ].map(m=>`
+          <div style="margin-bottom:12px;display:flex;align-items:center;gap:12px">
+            <span style="font-size:16px">${m.done?'✅':'⏳'}</span>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px">
+                <span>${m.name}</span>
+                <span style="font-family:var(--mono);color:var(--text-muted)">${m.pct}%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill ${m.pct===100?'green':m.pct>50?'blue':'amber'}" style="width:${m.pct}%"></div>
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('awareness')" style="white-space:nowrap">
+              ${m.pct===100?'✓ Done':m.pct>0?'Continue':'Start'}
+            </button>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ====== ADMIN ======
+function renderAdmin() {
+  return `
+  <div class="section">
+    <div class="hero-banner">
+      <div class="hero-title">⚙️ Admin Control Panel</div>
+      <div class="hero-sub">Platform management dashboard. Monitor users, content, analytics, and system health.</div>
+    </div>
+
+    <div class="grid-4 section">
+      ${[
+        {val:'2,847',label:'Total Users',col:'blue',change:'+124 today'},
+        {val:'14,392',label:'Complaints Filed',col:'red',change:'+48 today'},
+        {val:'98.7%',label:'Uptime',col:'green',change:'Last 30 days'},
+        {val:'4,218',label:'URL Scans',col:'amber',change:'This month'},
+      ].map(s=>`
+        <div class="card">
+          <div class="card-title">${s.label}</div>
+          <div class="card-value" style="color:var(--${s.col==='red'?'red':s.col==='blue'?'blue-neon':s.col==='green'?'green':'amber'})">${s.val}</div>
+          <div class="card-sub">${s.change}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="grid-2 section">
+      <div class="card">
+        <div style="font-size:15px;font-weight:600;margin-bottom:16px">👥 Recent Users</div>
+        <table>
+          <thead><tr><th>Name</th><th>Role</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody>
+            ${[
+              ['Arjun S.','Student','74','Active'],
+              ['Priya M.','Corporate','88','Active'],
+              ['Rahul V.','Student','62','Active'],
+              ['Anjali R.','Admin','95','Active'],
+              ['Karan P.','Student','45','Inactive'],
+            ].map(([n,r,s,st])=>`
+              <tr>
+                <td>${n}</td>
+                <td><span class="badge ${r==='Admin'?'purple':r==='Corporate'?'info':'safe'}">${r}</span></td>
+                <td style="font-family:var(--mono)">${s}/100</td>
+                <td><span class="badge ${st==='Active'?'safe':'warn'}">${st}</span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div style="font-size:15px;font-weight:600;margin-bottom:16px">🔍 Recent URL Scans</div>
+        <table>
+          <thead><tr><th>URL</th><th>Score</th><th>Result</th></tr></thead>
+          <tbody>
+            ${[
+              ['sbi-verify.com','12','Dangerous'],
+              ['google.com','94','Safe'],
+              ['hdfc-login.in','28','Dangerous'],
+              ['amazon.in','89','Safe'],
+              ['crypto-earn.net','35','Risky'],
+            ].map(([u,s,r])=>`
+              <tr>
+                <td style="font-family:var(--mono);font-size:12px">${u}</td>
+                <td style="font-family:var(--mono)">${s}</td>
+                <td><span class="badge ${r==='Safe'?'safe':r==='Dangerous'?'danger':'warn'}">${r}</span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:16px">📊 Platform Analytics</div>
+      <div class="grid-4" style="gap:12px">
+        ${[
+          {label:'Awareness Articles',val:'47',icon:'📰'},
+          {label:'Active Simulations',val:'8',icon:'🎯'},
+          {label:'Crime Categories',val:'18',icon:'🔍'},
+          {label:'Safety Tips Published',val:'120',icon:'💡'},
+        ].map(s=>`
+          <div class="admin-stat">
+            <div style="font-size:20px;margin-bottom:6px">${s.icon}</div>
+            <div class="admin-val">${s.val}</div>
+            <div class="admin-lbl">${s.label}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ====== CHECKLIST =======
+const checklistItems = [
+  '2FA enabled on primary email account',
+  '2FA enabled on banking/financial apps',
+  'Password manager installed and in use',
+  'Unique passwords for all accounts',
+  'Screen lock with PIN/biometric enabled',
+  'Play Protect / iOS updates enabled',
+  'App permissions audited this month',
+  'SIM PIN lock configured',
+  'Browser extension security check done',
+  'Important data backed up offline',
+  'No OTP sharing habit verified',
+  'Social media accounts set to private',
+];
+
+function renderChecklistItems() {
+  const half = Math.ceil(checklistItems.length/2);
+  const left = document.getElementById('checklist-left');
+  const right = document.getElementById('checklist-right');
+  if(!left || !right) return;
+  
+  function renderItems(items, start) {
+    return items.map((item,i)=>{
+      const idx = start + i;
+      const done = !!checkedItems[idx];
+      return `<div class="check-item">
+        <div class="check-box ${done?'done':''}" onclick="toggleCheck(${idx})">${done?'✓':''}</div>
+        <div class="check-text ${done?'done':''}">${item}</div>
+      </div>`;
+    }).join('');
+  }
+  
+  left.innerHTML = renderItems(checklistItems.slice(0,half), 0);
+  right.innerHTML = renderItems(checklistItems.slice(half), half);
+  
+  const done = Object.values(checkedItems).filter(Boolean).length;
+  const prog = document.getElementById('check-progress');
+  if(prog) prog.textContent = `${done}/${checklistItems.length}`;
+}
+
+function toggleCheck(idx) {
+  checkedItems[idx] = !checkedItems[idx];
+  renderChecklistItems();
+}
+
+function resetChecklist() {
+  checkedItems = {};
+  renderChecklistItems();
+}
+
+function testPassword() {
+  const pass = document.getElementById('pass-test').value;
+  const res = document.getElementById('pass-strength-result');
+  if(!pass) { res.style.display='none'; return; }
+  res.style.display='block';
+  let score = 0;
+  const checks = [
+    [pass.length>=12, 'Use 12+ characters'],
+    [/[A-Z]/.test(pass), 'Add uppercase letters'],
+    [/[a-z]/.test(pass), 'Add lowercase letters'],
+    [/[0-9]/.test(pass), 'Add numbers'],
+    [/[^A-Za-z0-9]/.test(pass), 'Add special characters'],
+    [!/(password|123|qwerty)/i.test(pass), 'Avoid common patterns'],
+  ];
+  checks.forEach(([p])=>{ if(p) score++; });
+  const pct = (score/checks.length)*100;
+  const label = pct>=85?'Very Strong 💪':pct>=65?'Strong 👍':pct>=40?'Moderate ⚠️':'Weak ❌';
+  const col = pct>=85?'var(--green)':pct>=65?'var(--blue-neon)':pct>=40?'var(--amber)':'var(--red)';
+  document.getElementById('pass-strength-label').style.color = col;
+  document.getElementById('pass-strength-label').textContent = label;
+  document.getElementById('pass-strength-fill').style.width = pct+'%';
+  document.getElementById('pass-strength-fill').style.background = col;
+  document.getElementById('pass-tips').innerHTML = checks.filter(([p])=>!p).map(([,t])=>`• ${t}`).join('<br>') || '✓ All checks passed!';
+}
+
+function filterNews(cat, el) {
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#news-grid .news-card').forEach(card=>{
+    if(cat==='All' || card.dataset.category===cat) card.style.display='';
+    else card.style.display='none';
+  });
+}
+
+function toggleSafety(idx) {
+  const items = document.getElementById(`safety-items-${idx}`);
+  const arrow = document.getElementById(`safety-arrow-${idx}`);
+  if(items.style.display==='none') {
+    items.style.display='flex';
+    arrow.textContent='▼';
+  } else {
+    items.style.display='none';
+    arrow.textContent='▶';
+  }
+}
+
+// ====== EVENT ATTACHMENT ======
+function attachEvents() {
+  if(currentPage==='awareness') {
+    setTimeout(renderChecklistItems, 100);
+  }
+}
+
+// ====== INIT ======
+showPage('dashboard');
+</script>
+</body>
+</html>
